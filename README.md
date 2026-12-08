@@ -24,9 +24,10 @@ Completed and pre-registered results are collected, in paper style with captions
 | Top enriched neighbor pair | L4 IT–L5 IT, mean z = 31.20 ± 1.74 | `reports/seaad_merfish_top_pairs.csv` (RESULTS.md Table 2) |
 | Top depleted neighbor pair | L2/3 IT–Oligodendrocyte, mean z = −55.32 ± 3.44 | `reports/seaad_merfish_top_pairs.csv` (RESULTS.md Table 2) |
 | Niche detection | 8 stable niches per section in all 69 sections; largest-niche fraction 0.202 ± 0.033 | `reports/seaad_merfish_niche_summary.csv` (RESULTS.md Table 3) |
-| Validation | Suite: 32 passed, 0 failed, 0 skipped (with the optional h5ad reader installed) | RESULTS.md Table 6 |
+| Niche–progression associations | No niche survives the pre-registered FDR criterion (min BH q = 0.467 across 8 niches); niche 6 nominal p = 0.0445 but permutation q = 0.467 — reported as unconfirmed per the claim rule | `reports/paper1_analysis/niche_progression_results.csv` (RESULTS.md Table 4, Figure 2a) |
+| Validation | Suite: 63 passed, 0 failed, 0 skipped (with the optional h5ad reader installed) | RESULTS.md Table 6 |
 
-Niche–progression association modeling is pre-registered (`docs/ANALYSIS_PLAN.md`), implemented, and synthetic-validated; the donor-level score/covariate freeze is committed (`data/manifest.json`, `reports/paper1_freeze/`). Real-data fitting now awaits QC-aware per-donor niche abundance aggregation and the pre-registered null families (RESULTS.md Tables 4–5, Figures 1–2).
+The pre-registered niche–progression analysis (`docs/ANALYSIS_PLAN.md` + Amendment A1) ran on the frozen donor dataset on 2026-11-28 (RESULTS.md Tables 4–5; artifacts in `reports/paper1_analysis/`). The summary figure (Figure 2a, issue #22) regenerates byte-identically from the committed results CSV via `figures/make_niche_progression_summary_figure.py`, and the associational findings summary is [docs/NICHE_PROGRESSION_SUMMARY.md](docs/NICHE_PROGRESSION_SUMMARY.md) (issue #23). Remaining: the sensitivity families (#18–#21), Figures 1/2b (#14, #12), and the manuscript outline (#13).
 
 ### Planned work (issue-mapped)
 
@@ -38,7 +39,7 @@ Niche–progression association modeling is pre-registered (`docs/ANALYSIS_PLAN.
 | Sensitivity and null analyses | Negative-control niches and label-shuffle nulls; no causal claims. | #9, #1, #19 (harness), #20, #21, #18 |
 | Results package and manuscript | Frozen results package, reproducibility re-run, Paper 1 outline. | #4, #11, #13 |
 
-**Current status:** the open SEA-AD MTG MERFISH dataset (Gabitto et al. 2024; AWS Open Data Registry) is scripted, checksummed, and cached by `scripts/download_seaad.py`; the Paper 1 donor/covariate freeze is committed at `data/manifest.json` with QC artifacts in `reports/paper1_freeze/`; neighbor enrichment and niche detection run end-to-end on real cells via `scripts/analyze_seaad.py` (aggregates in `reports/`). The pre-registered donor-level GAM and one-choice sensitivity harness are implemented and synthetic-smoke-tested; real-data progression modeling awaits QC-aware donor-level niche abundance aggregation and the pre-registered null families.
+**Current status:** the open SEA-AD MTG MERFISH dataset (Gabitto et al. 2024; AWS Open Data Registry) is scripted, checksummed, and cached by `scripts/download_seaad.py`; the Paper 1 donor/covariate freeze is committed at `data/manifest.json` with QC artifacts in `reports/paper1_freeze/`; neighbor enrichment and niche detection run end-to-end on real cells via `scripts/analyze_seaad.py` (aggregates in `reports/`). The pre-registered donor-level niche–progression GAM and both null families have been run on the frozen dataset (2026-11-28; `reports/paper1_analysis/`, RESULTS.md Tables 4–5): no niche survives the pre-registered FDR criterion, and the degenerate label-shuffle family is deferred pending a plan amendment (issue #9). The Figure 2a summary figure and docs summary are committed (#22/#23); the one-choice sensitivity harness is implemented and smoke-tested (#19), with the sensitivity runs themselves pending (#18, #20, #21).
 
 ## What is included
 
@@ -58,6 +59,7 @@ Niche–progression association modeling is pre-registered (`docs/ANALYSIS_PLAN.
 | `Makefile` | `make real-pipeline` = download + analyze + dataset freeze; `make test` runs the suite. |
 | `reports/` | Small derived CSV/JSON aggregates from the real-data run (enrichment z-scores, niche summaries). |
 | `analysis/sensitivity.py` | One-choice-at-a-time sensitivity harness with an explicit varied-choice log. |
+| `figures/make_niche_progression_summary_figure.py` | Deterministic stdlib-SVG generator for the Figure 2a summary forest plot; `--check` verifies the committed figure against regeneration (issue #22). |
 | `tests/` | Synthetic/fixture tests: planted neighbor enrichment, planted niche recovery, planted gradient detection, GAM recovery, sensitivity-harness smoke tests, dataset-freeze criteria/QC/manifest tests, io gating, download/cache machinery (mocked network). |
 | `docs/` | Research status, methods scope, pre-registered analysis plan, results, data-access status, data sources/versions, and contribution guidance. |
 | `pyproject.toml` / `requirements.txt` | Src-layout package `seaad_niches` (Python >= 3.10); core deps numpy, pandas, scipy, scikit-learn. |
@@ -90,6 +92,7 @@ Alzheimer's disease, SEA-AD, MERFISH, spatial transcriptomics, cell niches, comp
 - [Extended methods & materials](docs/METHODS.md)
 - [Pre-registered niche–progression analysis plan](docs/ANALYSIS_PLAN.md)
 - [Results — captioned paper-style tables](docs/RESULTS.md)
+- [Niche–progression findings summary](docs/NICHE_PROGRESSION_SUMMARY.md)
 - [Paper 1 analytical dataset freeze](docs/DATASET_FREEZE.md)
 - [SEA-AD data access status](docs/DATA_ACCESS.md)
 - [Data sources and versions](docs/DATA_SOURCES.md)
