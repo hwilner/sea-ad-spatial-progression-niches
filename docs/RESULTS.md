@@ -194,9 +194,9 @@ planted niche recovery, planted progression-gradient detection,
 pre-registered GAM recovery with uncertainty, one-choice sensitivity
 harness smoke tests, dataset-freeze criteria/QC/manifest tests, io gating,
 download/cache machinery with mocked network, Amendment A1 alignment
-known-answer/recovery tests, null-family known-answer/equivalence tests,
-summary-figure byte-parity and staleness-detection tests, docs-summary
-number-consistency and causal-language guards).
+known-answer/recovery tests, null-family known-answer/equivalence tests, summary-figure byte-parity
+and staleness-detection tests, docs-summary number-consistency and
+causal-language guards).
 The 2026-11-28 run validates the analysis code and freeze machinery on
 synthetic or tiny fixture data; the separately committed freeze artifacts
 are measured metadata summaries, and Table 4 is a measured association
