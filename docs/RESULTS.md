@@ -202,7 +202,13 @@ synthetic or tiny fixture data; the separately committed freeze artifacts
 are measured metadata summaries, and Table 4 is a measured association
 result, not a synthetic-validation output. The `ConstantInputWarning`
 emitted during the constant-score null test is expected by design
-(undefined correlation on constant input, handled as NaN-safe zero).
+(undefined correlation on constant input). An undefined correlation is
+reported as `NaN` in both `spearman_r` and `p_value`: no permutation
+p-value exists for an association that was never measured, so none is
+reported. Before 2026-12-23 the plus-one permutation formula compared
+`NaN` against every null value, every comparison was False, and the
+undefined correlation was reported with the smallest p-value the formula
+can produce (`1 / (1 + B)`).
 
 | Branch | Tests passed | Failed | Skipped | Wall clock | Environment |
 |---|---|---|---|---|---|
