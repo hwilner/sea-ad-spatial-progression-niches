@@ -79,6 +79,7 @@ def load_merfish_cells(
             ``MANIFEST.json`` in ``cache_dir``).
         KeyError: If an expected coordinate, donor, section, or
             cell-type column cannot be resolved in the staged file.
+        ValueError: If the cell-type column contains missing values.
     """
     cache_dir = _require_access(cache_dir)
     import json
@@ -100,6 +101,13 @@ def load_merfish_cells(
     tcol = cell_type_level or _pick(
         obs.columns, _CELLTYPE_CANDIDATES, "cell-type annotation"
     )
+    # A missing annotation would become the literal string "None" below and
+    # then a spurious entry in the cell-type vocabulary.
+    if obs[tcol].isna().any():
+        raise ValueError(
+            f"cell-type column {tcol!r} contains missing values: a missing "
+            "annotation would otherwise become a spurious cell type"
+        )
 
     out = pd.DataFrame(
         {

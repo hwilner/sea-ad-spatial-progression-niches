@@ -62,6 +62,33 @@ def build_neighbor_graph(
     return adj.astype(np.float64)
 
 
+def _categorical_labels(labels: np.ndarray | pd.Series) -> pd.Series:
+    """Return the cell-type labels as a categorical Series.
+
+    A pandas categorical encodes a missing value as the code ``-1``, and NumPy
+    reads ``-1`` as the *last* element when the codes index the one-hot
+    matrix. A missing cell type would therefore be counted as the last
+    subclass of the vocabulary, so missing labels are rejected before the
+    codes are used.
+
+    Args:
+        labels: Cell-type label per cell.
+
+    Returns:
+        The labels as a pandas categorical Series.
+
+    Raises:
+        ValueError: If any label is missing.
+    """
+    series = pd.Series(np.asarray(labels))
+    if series.isna().any():
+        raise ValueError(
+            "cell-type labels must not contain missing values: a missing "
+            "label would otherwise be counted as the last subclass"
+        )
+    return series.astype("category")
+
+
 def neighbor_composition(
     adj: csr_matrix,
     labels: np.ndarray | pd.Series,
@@ -76,8 +103,11 @@ def neighbor_composition(
         ``pandas.DataFrame`` with rows = cells, columns = cell types, and
         values = fraction of neighbors of each type. Rows sum to 1 for
         cells with >= 1 neighbor; rows for isolated cells are all zero.
+
+    Raises:
+        ValueError: If the label column contains missing values.
     """
-    labels = pd.Series(np.asarray(labels)).astype("category")
+    labels = _categorical_labels(labels)
     cats = labels.cat.categories
     codes = labels.cat.codes.to_numpy()
     n_types = len(cats)
@@ -113,8 +143,11 @@ def neighborhood_enrichment(
         Square ``pandas.DataFrame`` (types x types) of z-scores. Positive
         values mean the pair co-occurs as neighbors more often than
         expected by chance.
+
+    Raises:
+        ValueError: If the label column contains missing values.
     """
-    labels = pd.Series(np.asarray(labels)).astype("category")
+    labels = _categorical_labels(labels)
     cats = list(labels.cat.categories)
     codes = labels.cat.codes.to_numpy().astype(np.int64)
     n_types = len(cats)
