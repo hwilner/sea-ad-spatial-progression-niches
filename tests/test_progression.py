@@ -43,3 +43,21 @@ def test_null_when_scores_shuffled_by_design():
         tissue.true_niche, tissue.donor, scores, n_permutations=100, seed=2
     )
     assert np.all(np.nan_to_num(res["spearman_r"].to_numpy()) == 0.0)
+
+
+def test_undefined_correlation_reports_no_p_value():
+    """An undefined correlation must not carry the smallest possible p-value.
+
+    A constant score column leaves the Spearman coefficient undefined. Every
+    exceedance comparison against NaN is False, so the plus-one permutation
+    formula would otherwise report 1 / (1 + B) -- the smallest value the
+    formula can produce -- for an association that was never measured.
+    """
+    tissue = simulate_tissue(n_donors=6, cells_per_donor=300, seed=2)
+    scores = tissue.progression_score.copy()
+    scores[:] = 0.5
+    res = niche_progression_association(
+        tissue.true_niche, tissue.donor, scores, n_permutations=100, seed=2
+    )
+    assert res["spearman_r"].isna().all()
+    assert res["p_value"].isna().all()

@@ -65,12 +65,17 @@ def section_niche_labels(
         counts.
 
     Raises:
-        ValueError: If the section is too small or yields an empty niche.
+        ValueError: If the section is too small, carries a missing cell type,
+            or yields an empty niche.
     """
     if len(section_cells) < n_niches:
         raise ValueError(
             f"section has {len(section_cells)} cells, fewer than n_niches={n_niches}"
         )
+    # A missing cell type would become the literal string "None" below and
+    # then a spurious entry in the fixed subclass vocabulary.
+    if section_cells["cell_type"].isna().any():
+        raise ValueError("section cell_type must not contain missing values")
     coords = section_cells[["x", "y"]].to_numpy(dtype=float)
     adj = build_neighbor_graph(coords, k=k_neighbors)
     composition = neighbor_composition(adj, section_cells["cell_type"].astype(str))

@@ -35,7 +35,11 @@ def niche_progression_association(
         ``pandas.DataFrame`` with one row per niche and columns
         ``spearman_r``, ``p_value`` (permutation-based, two-sided), and
         ``n_donors``. Multiple-testing correction is left to the caller
-        (e.g. Benjamini-Hochberg).
+        (e.g. Benjamini-Hochberg). Both ``spearman_r`` and ``p_value`` are
+        ``NaN`` when the correlation is undefined -- a constant score or
+        abundance column leaves the Spearman coefficient undefined -- because
+        no permutation p-value exists for an association that was never
+        measured.
 
     Raises:
         ValueError: If ``scores`` has no entry for one or more donors
@@ -58,10 +62,19 @@ def niche_progression_association(
     for niche in abundance.columns:
         a = abundance[niche].to_numpy(dtype=float)
         r_obs = stats.spearmanr(a, s).statistic
-        null = np.empty(n_permutations)
-        for i in range(n_permutations):
-            null[i] = stats.spearmanr(a, rng.permutation(s)).statistic
-        p = (1 + np.sum(np.abs(null) >= abs(r_obs))) / (1 + n_permutations)
+        if np.isfinite(r_obs):
+            null = np.empty(n_permutations)
+            for i in range(n_permutations):
+                null[i] = stats.spearmanr(a, rng.permutation(s)).statistic
+            # A NaN null is not "at least as extreme" as the observed value, so
+            # it never enters the exceedance count; only defined nulls do.
+            p = (1 + np.sum(np.abs(null) >= abs(r_obs))) / (1 + n_permutations)
+        else:
+            # The correlation is undefined, so no permutation p-value exists.
+            # Every exceedance comparison against NaN is False, so the formula
+            # above would report its smallest possible value for an
+            # association that was never measured.
+            p = float("nan")
         rows.append(
             {
                 "niche": niche,
