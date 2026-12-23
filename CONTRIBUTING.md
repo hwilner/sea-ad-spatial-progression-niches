@@ -39,6 +39,24 @@ only; never commit SEA-AD data or derived real-data results (see
    (`Closes #N`).
 4. A task is done only when every acceptance criterion is met.
 
+## Repository checks
+
+```bash
+ruff check src tests tools        # style gate (line length 100)
+python tools/check_test_count.py  # the counts the documents quote must match the suite
+```
+
+`tools/check_test_count.py` collects the suite and compares the collected
+count with the counts that `README.md`, `results.md` and
+`docs/RESULTS.md` Table 6 quote. The dated rows of past runs in Table 6 are
+historical records: they are exempt from the comparison, and every exemption
+is printed on every run. The guard exits 2 when the collected count cannot be
+determined, so it fails closed rather than passing silently.
+
+If you add or remove a test, update the counts quoted by `README.md` and
+`results.md` and add a dated row to the Table 6 validation log; the guard
+will reject the repository until you do.
+
 ## Code style
 
 - Python >= 3.10, src layout under `src/seaad_niches/`.

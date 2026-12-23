@@ -25,7 +25,7 @@ Completed and pre-registered results are collected, in paper style with captions
 | Top depleted neighbor pair | L2/3 IT–Oligodendrocyte, mean z = −55.32 ± 3.44 | `reports/seaad_merfish_top_pairs.csv` (RESULTS.md Table 2) |
 | Niche detection | 8 stable niches per section in all 69 sections; largest-niche fraction 0.202 ± 0.033 | `reports/seaad_merfish_niche_summary.csv` (RESULTS.md Table 3) |
 | Niche–progression associations | No niche survives the pre-registered FDR criterion (min BH q = 0.467 across 8 niches); niche 6 nominal p = 0.0445 but permutation q = 0.467 — reported as unconfirmed per the claim rule | `reports/paper1_analysis/niche_progression_results.csv` (RESULTS.md Table 4, Figure 2a) |
-| Validation | Suite: 63 passed, 0 failed, 0 skipped (with the optional h5ad reader installed) | RESULTS.md Table 6 |
+| Validation | Suite: 79 passed, 0 failed, 0 skipped (with the optional h5ad reader installed) | RESULTS.md Table 6 |
 
 The pre-registered niche–progression analysis (`docs/ANALYSIS_PLAN.md` + Amendment A1) ran on the frozen donor dataset on 2026-11-28 (RESULTS.md Tables 4–5; artifacts in `reports/paper1_analysis/`). The summary figure (Figure 2a, issue #22) regenerates byte-identically from the committed results CSV via `figures/make_niche_progression_summary_figure.py`, and the associational findings summary is [docs/NICHE_PROGRESSION_SUMMARY.md](docs/NICHE_PROGRESSION_SUMMARY.md) (issue #23). Remaining: the sensitivity families (#18–#21), Figures 1/2b (#14, #12), and the manuscript outline (#13).
 

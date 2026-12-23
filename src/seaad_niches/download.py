@@ -120,13 +120,13 @@ def download_merfish_h5ad(
     tmp.rename(dest)
 
     if expected_size is not None and dest.stat().st_size != expected_size:
-        raise IOError(
+        raise OSError(
             f"Size mismatch for {key}: got {dest.stat().st_size}, "
             f"expected {expected_size}"
         )
     digest = _sha256(dest)
     if expected_sha256 is not None and digest != expected_sha256:
-        raise IOError(
+        raise OSError(
             f"SHA-256 mismatch for {key}: got {digest}, "
             f"expected {expected_sha256}"
         )
@@ -163,9 +163,9 @@ def verify_manifest(cache_dir: str | Path) -> dict:
     manifest = json.loads((cache_dir / "MANIFEST.json").read_text())
     dest = cache_dir / manifest["file"]
     if not dest.exists():
-        raise IOError(f"Cached file missing: {dest}")
+        raise OSError(f"Cached file missing: {dest}")
     if dest.stat().st_size != manifest["size_bytes"]:
-        raise IOError("Cached file size does not match MANIFEST.json")
+        raise OSError("Cached file size does not match MANIFEST.json")
     if manifest.get("sha256") and _sha256(dest) != manifest["sha256"]:
-        raise IOError("Cached file SHA-256 does not match MANIFEST.json")
+        raise OSError("Cached file SHA-256 does not match MANIFEST.json")
     return manifest
