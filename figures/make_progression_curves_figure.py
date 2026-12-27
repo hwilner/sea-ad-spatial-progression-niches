@@ -522,3 +522,209 @@ def render_svg(
         f"<!-- source: {results_path.relative_to(REPO_ROOT)} "
         f"sha256={digest(results_path)} -->",
         "<rect x='0' y='0' width='100%' height='100%' fill='white'/>",
+        (f"<text x='{LEFT_MARGIN}' y='30' font-size='17' font-weight='bold' "
+         f"{_FONT}>Niche&#8211;progression curves (Paper 1, donor-level "
+         "GAM)</text>"),
+        (f"<text x='{LEFT_MARGIN}' y='52' font-size='12' fill='#444' {_FONT}>"
+         "Fitted abundance vs. donor pseudo-progression score at cohort-mean "
+         f"covariates; shaded pointwise Wald 95% band; {n_donors} donors"
+         "</text>"),
+        (f"<text x='{LEFT_MARGIN}' y='70' font-size='12' fill='#444' {_FONT}>"
+         "Dashed lines: Q25/Q75 contrast scores of Table 4. Filled markers: "
+         f"niche passes the pre-registered donor-shuffle BH q &lt; {FDR_ALPHA} "
+         f"({n_confirmed} of {len(results)} niches)</text>"),
+        (f"<text x='{LEFT_MARGIN}' y='88' font-size='12' fill='#444' {_FONT}>"
+         "Associations only; no causal claim. Annotated p/q: donor-shuffle "
+         "permutation p-value and BH q-value from Table 4.</text>"),
+    ]
+
+    for index, niche in enumerate(niches):
+        result = result_by_niche[niche]
+        rows = by_niche[niche]
+        col = index % PANELS_PER_ROW
+        row_index = index // PANELS_PER_ROW
+        ox = LEFT_MARGIN + col * (PANEL_WIDTH + GAP_X)
+        oy = TOP_MARGIN + row_index * (PANEL_HEIGHT + GAP_Y)
+
+        observed = abundance[niche].to_numpy(dtype=float)
+        y_lo = min(min(r.ci95_low for r in rows), float(observed.min()))
+        y_hi = max(max(r.ci95_high for r in rows), float(observed.max()))
+        y_pad = 0.08 * (y_hi - y_lo) if y_hi > y_lo else 0.01
+        y_lo -= y_pad
+        y_hi += y_pad
+
+        def xpix(value: float) -> float:
+            return ox + (value - x_min) / (x_max - x_min) * PANEL_WIDTH
+
+        def ypix(value: float) -> float:
+            return oy + PANEL_HEIGHT - (value - y_lo) / (y_hi - y_lo) * PANEL_HEIGHT
+
+        confirmed = result.donor_shuffle_bh_q < FDR_ALPHA
+        fill = _STROKE if confirmed else "white"
+
+        ribbon_points = [
+            f"{_fmt(xpix(r.score))},{_fmt(ypix(r.ci95_high))}" for r in rows
+        ]
+        ribbon_points += [
+            f"{_fmt(xpix(r.score))},{_fmt(ypix(r.ci95_low))}"
+            for r in reversed(rows)
+        ]
+        ribbon = "\n".join(ribbon_points)
+        polyline = "\n".join(
+            f"{_fmt(xpix(r.score))},{_fmt(ypix(r.fitted))}" for r in rows
+        )
+
+        parts += [
+            (f"<text x='{ox}' y='{oy - 26}' font-size='13' font-weight='bold' "
+             f"{_FONT}>{niche}</text>"),
+            (f"<text x='{ox}' y='{oy - 10}' font-size='11' fill='#333' {_FONT}>"
+             f"p = {result.donor_shuffle_p:.4f}, "
+             f"q = {result.donor_shuffle_bh_q:.4f}</text>"),
+            (f"<rect x='{ox}' y='{oy}' width='{PANEL_WIDTH}' "
+             f"height='{PANEL_HEIGHT}' fill='none' stroke='#bbbbbb' "
+             "stroke-width='1'/>"),
+            ("<polygon points='\n" + ribbon + "\n' fill='#1a1a1a' "
+             "fill-opacity='0.14' stroke='none'/>"),
+            ("<polyline points='\n" + polyline + "\n' fill='none' "
+             f"stroke='{_STROKE}' stroke-width='1.8'/>"),
+        ]
+        for contrast in (
+            result.contrast_low_score,
+            result.contrast_high_score,
+        ):
+            parts.append(
+                f"<line x1='{_fmt(xpix(contrast))}' y1='{oy}' "
+                f"x2='{_fmt(xpix(contrast))}' y2='{oy + PANEL_HEIGHT}' "
+                "stroke='#888888' stroke-dasharray='4 4' stroke-width='1'/>"
+            )
+        for donor in abundance.index:
+            parts.append(
+                f"<circle cx='{_fmt(xpix(float(scores.loc[donor])))}' "
+                f"cy='{_fmt(ypix(float(abundance.loc[donor, niche])))}' "
+                f"r='3' fill='{fill}' stroke='{_STROKE}' stroke-width='1.2'/>"
+            )
+        # Axis ticks: observed score range (x) and panel abundance range (y).
+        parts += [
+            (f"<text x='{_fmt(xpix(float(scores.min())))}' "
+             f"y='{oy + PANEL_HEIGHT + 16}' font-size='10' "
+             f"text-anchor='middle' fill='#444' {_FONT}>"
+             f"{float(scores.min()):.2f}</text>"),
+            (f"<text x='{_fmt(xpix(float(scores.max())))}' "
+             f"y='{oy + PANEL_HEIGHT + 16}' font-size='10' "
+             f"text-anchor='middle' fill='#444' {_FONT}>"
+             f"{float(scores.max()):.2f}</text>"),
+            (f"<text x='{ox - 5}' y='{_fmt(ypix(y_hi - y_pad) + 3)}' "
+             f"font-size='10' text-anchor='end' fill='#444' {_FONT}>"
+             f"{y_hi - y_pad:.3f}</text>"),
+            (f"<text x='{ox - 5}' y='{_fmt(ypix(y_lo + y_pad) + 3)}' "
+             f"font-size='10' text-anchor='end' fill='#444' {_FONT}>"
+             f"{y_lo + y_pad:.3f}</text>"),
+        ]
+        if row_index == n_rows - 1:
+            parts.append(
+                f"<text x='{ox + PANEL_WIDTH // 2}' "
+                f"y='{oy + PANEL_HEIGHT + 34}' font-size='11' "
+                f"text-anchor='middle' fill='#444' {_FONT}>"
+                "pseudo-progression score</text>"
+            )
+    parts.append("</svg>")
+    return "\n".join(parts) + "\n"
+
+
+def _load_all(
+    abundance_path: Path, covariates_path: Path, results_path: Path
+) -> tuple[pd.DataFrame, pd.Series, pd.DataFrame, list[NicheResult]]:
+    """Load every committed input and verify the refit against Table 4.
+
+    Args:
+        abundance_path: Path to ``niche_abundance_by_donor.csv``.
+        covariates_path: Path to ``donor_covariates.csv``.
+        results_path: Path to ``niche_progression_results.csv``.
+
+    Returns:
+        The aligned abundance, scores, covariates, and committed Table 4
+        rows.
+
+    Raises:
+        ValueError: On any malformed input or refit divergence.
+    """
+    abundance, scores, covariates = load_donor_inputs(
+        abundance_path, covariates_path
+    )
+    results = load_results(results_path)
+    verify_refit(refit_table4(abundance, scores, covariates), results)
+    return abundance, scores, covariates, results
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entry point: write the artifacts or verify the committed copies.
+
+    Args:
+        argv: Optional argument list (defaults to ``sys.argv[1:]``).
+
+    Returns:
+        0 on success; 1 when verification fails or ``--check`` finds a
+        stale artifact. Never writes when verification fails.
+    """
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--abundance", type=Path, default=DEFAULT_ABUNDANCE,
+                        help="committed donor-by-niche abundance CSV")
+    parser.add_argument("--covariates", type=Path, default=DEFAULT_COVARIATES,
+                        help="committed donor covariate CSV")
+    parser.add_argument("--results", type=Path, default=DEFAULT_RESULTS,
+                        help="committed Table 4 results CSV")
+    parser.add_argument("--curve-csv", type=Path, default=DEFAULT_CURVE_CSV,
+                        help="committed curve table CSV")
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT,
+                        help="SVG output path")
+    parser.add_argument("--check", action="store_true",
+                        help="verify committed artifacts; do not write")
+    args = parser.parse_args(argv)
+
+    try:
+        abundance, scores, covariates, results = _load_all(
+            args.abundance, args.covariates, args.results
+        )
+        grid = curve_grid(scores, results)
+        recomputed = compute_curve_rows(abundance, scores, covariates, grid)
+        if args.check:
+            if not args.curve_csv.exists():
+                print(f"missing curve table: {args.curve_csv}", file=sys.stderr)
+                return 1
+            if not args.out.exists():
+                print(f"missing figure: {args.out}", file=sys.stderr)
+                return 1
+            committed = load_curve_rows(args.curve_csv)
+            verify_curve_recompute(committed, recomputed)
+        else:
+            args.curve_csv.parent.mkdir(parents=True, exist_ok=True)
+            write_curve_csv(recomputed, args.curve_csv)
+            committed = load_curve_rows(args.curve_csv)
+        svg = render_svg(
+            committed, results, abundance, scores,
+            args.curve_csv, args.abundance, args.results,
+        )
+        if args.check:
+            if args.out.read_text(encoding="utf-8") != svg:
+                print(
+                    f"stale figure: {args.out} does not match regeneration "
+                    f"from {args.curve_csv}",
+                    file=sys.stderr,
+                )
+                return 1
+            print(f"figure and curve table up to date: {args.out}")
+            return 0
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(svg, encoding="utf-8")
+        print(
+            f"wrote {args.curve_csv} ({len(committed)} rows) and {args.out} "
+            f"({len(results)} niches)"
+        )
+        return 0
+    except ValueError as exc:
+        print(f"refusing to write: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
