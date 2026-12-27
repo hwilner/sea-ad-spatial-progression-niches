@@ -289,3 +289,95 @@ def fit_niche_progression_gam(
             }
         )
     return pd.DataFrame(rows).set_index("niche").sort_index()
+
+
+def fitted_progression_curves(
+    abundance: pd.DataFrame,
+    scores: pd.Series,
+    covariates: pd.DataFrame,
+    grid: np.ndarray,
+    n_spline_basis: int = 4,
+) -> pd.DataFrame:
+    """Evaluate the fitted pre-registered GAM on a score grid.
+
+    For every niche the fitted smooth is evaluated at each grid score with
+    the centered covariates held at their cohort means -- the same reference
+    profile the pre-registered ``Q75 - Q25`` contrast uses -- together with
+    a pointwise Wald 95% band from the fitted coefficient covariance.
+
+    Args:
+        abundance: Donor-by-niche abundance fractions. Rows are donors and
+            columns are niche labels.
+        scores: Pseudo-progression score per donor, indexed by donor.
+        covariates: Donor-level covariates with columns ``age``, ``sex``,
+            and ``pmi``.
+        grid: One-dimensional array of scores at which to evaluate the
+            curves. The spline basis clips evaluation to the observed score
+            range; pass grid points inside that range.
+        n_spline_basis: Number of cubic B-spline basis functions. The
+            pre-registered primary value is 4.
+
+    Returns:
+        A long-format ``pandas.DataFrame`` with columns ``niche``,
+        ``score``, ``fitted``, ``std_error``, ``ci95_low``, and
+        ``ci95_high``, one row per (niche, grid point) in (niche, grid)
+        order.
+
+    Raises:
+        TypeError: If an input has the wrong container type.
+        ValueError: If donors, covariates, values, or residual degrees of
+            freedom are invalid, or if ``grid`` is empty, not
+            one-dimensional, or non-finite.
+    """
+    abundance, scores, covariates = _require_aligned_inputs(
+        abundance, scores, covariates
+    )
+    grid = np.asarray(grid, dtype=float)
+    if grid.ndim != 1 or grid.size == 0:
+        raise ValueError("grid must be a non-empty one-dimensional array")
+    if not np.isfinite(grid).all():
+        raise ValueError("grid must contain only finite scores")
+
+    x, spline = _design_matrix(scores, covariates, n_spline_basis)
+    n_donors, n_parameters = x.shape
+    if n_donors <= n_parameters:
+        raise ValueError(
+            "need more donors than model parameters "
+            f"({n_donors} donors vs {n_parameters} parameters)"
+        )
+    xtx_pinv = np.linalg.pinv(x.T @ x)
+    reference_covariates = np.zeros((grid.size, len(_REQUIRED_COVARIATES)))
+    grid_design = np.column_stack(
+        [spline.transform(grid), reference_covariates]
+    )
+    ci_z = float(stats.norm.ppf(0.975))
+    records: list[dict[str, float | str]] = []
+    for niche in abundance.columns:
+        y = abundance[niche].to_numpy(dtype=float)
+        beta, _, rank, _ = np.linalg.lstsq(x, y, rcond=None)
+        if int(rank) < n_parameters:
+            raise ValueError("model design matrix is rank-deficient")
+        residual = y - x @ beta
+        residual_df = n_donors - int(rank)
+        if residual_df <= 0:
+            raise ValueError("model has no residual degrees of freedom")
+        sigma2 = float(residual @ residual) / residual_df
+        beta_covariance = sigma2 * xtx_pinv
+        fitted = grid_design @ beta
+        variance = np.einsum(
+            "ij,jk,ik->i", grid_design, beta_covariance, grid_design
+        )
+        std_error = np.sqrt(np.maximum(variance, 0.0))
+        margin = ci_z * std_error
+        for index, score in enumerate(grid):
+            records.append(
+                {
+                    "niche": str(niche),
+                    "score": float(score),
+                    "fitted": float(fitted[index]),
+                    "std_error": float(std_error[index]),
+                    "ci95_low": float(fitted[index] - margin[index]),
+                    "ci95_high": float(fitted[index] + margin[index]),
+                }
+            )
+    return pd.DataFrame.from_records(records)
