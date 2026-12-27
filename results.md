@@ -1,18 +1,18 @@
 # Results
 
-**Generated 2026-12-23 by executing this repository's own test suite against the
+**Generated 2026-12-27 by executing this repository's own test suite against the
 current working tree.**
 
 ## Verification run
 
 | Metric | Value |
 |---|---|
-| Tests passed | **79** |
+| Tests passed | **97** |
 | Tests failed | 0 |
 | Errors | 0 |
 | Skipped | 0 |
-| Wall clock | 17.39 s |
-| Environment | Python 3.11.2, CPU-only, no GPU, optional `anndata` 0.12.19 installed |
+| Wall clock | 6.76 s |
+| Environment | Python 3.12.12, CPU-only, no GPU, optional `anndata` 0.13.5 installed |
 
 Reproduce with:
 
@@ -22,7 +22,7 @@ PYTHONPATH=$PWD:$PWD/src pytest -q
 
 ## What this establishes
 
-- The code imports cleanly and **79 tests pass with 0 failures**, 0 skipped.
+- The code imports cleanly and **97 tests pass with 0 failures**, 0 skipped.
 - The suite includes synthetic recovery of the pre-registered donor-level
   GAM, an end-to-end smoke test of the one-choice sensitivity harness,
   fixture tests for the Paper 1 dataset-freeze criteria, QC, and manifest
@@ -31,10 +31,19 @@ PYTHONPATH=$PWD:$PWD/src pytest -q
   (`docs/figures/niche_progression_summary.svg`) is pinned to byte-identical
   regeneration from the committed measured results CSV, with a
   staleness-detection negative control (`--check` fails on a mutated figure).
+- The committed Figure 2b progression-curves SVG
+  (`docs/figures/niche_progression_curves.svg`) and its source table
+  (`reports/paper1_analysis/figure2b_progression_curves.csv`) are pinned the
+  same way, behind a guard that refits the donor-level GAM from the
+  committed abundance matrix and covariate table and refuses to write unless
+  the refit agrees with the committed Table 4 within 1e-9; negative controls
+  cover a mutated figure, a mutated curve table, and divergent inputs.
 - The docs summary (`docs/NICHE_PROGRESSION_SUMMARY.md`) is guarded by
-  number-consistency and no-causal-language tests.
-- The repository's own checks pass on this tree: `ruff check src tests tools`
-  is clean, and `tools/check_test_count.py` confirms that the counts quoted
+  number-consistency and no-causal-language tests; the draft manuscript
+  outline (`docs/MANUSCRIPT_OUTLINE.md`) is guarded by series-position,
+  reuse, limitations, and no-causal-language tests.
+- The repository's own checks pass on this tree: `ruff check src tests` is
+  clean, and `tools/check_test_count.py` confirms that the counts quoted
   by `README.md`, `results.md` and `docs/RESULTS.md` Table 6 match the
   collected suite. The guard is proven able to fail by its own negative
   control and by the stale counts it rejected before this file was updated.
@@ -60,7 +69,9 @@ Recorded explicitly, so they are not mistaken for successes:
 - **No niche-progression model is fit by the test suite.** The measured
   2026-11-28 analysis (RESULTS.md Table 4) found no niche surviving the
   pre-registered FDR criterion; that is a measured result computed outside
-  this suite, not something the suite verifies.
+  this suite, not something the suite verifies. The Figure 2b refit guard
+  recomputes the already-committed measured model from the committed
+  donor-level artifacts; it introduces no new result.
 - **The test suite passing is not evidence the research is correct.** It is
   evidence the code is internally consistent.
 
@@ -69,6 +80,7 @@ Recorded explicitly, so they are not mistaken for successes:
 ```bash
 PYTHONPATH=$PWD:$PWD/src pytest -q
 python figures/make_niche_progression_summary_figure.py --check
-ruff check src tests tools
+python figures/make_progression_curves_figure.py --check
+ruff check src tests
 python tools/check_test_count.py
 ```
