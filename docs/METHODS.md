@@ -43,7 +43,6 @@ These are **planned, not yet implemented or not yet run**. Do not cite them as r
 |---|---|
 | Amendment A2 to repair the degenerate label-shuffle null (owner decision; candidate: per-section niche-identity permutation) | issue #9 |
 | Real-data sensitivity analyses (k sweep, niche-count sweep, covariate, leave-one-out, region-within-MTG) and effect-direction stability summary | issues #18, #20, #21 |
-| Niche maps and results-package re-run (reproducibility) | issues #11, #14 |
 | Manuscript writing and figure production | issue #6 |
 
 ## Design decisions and WHY
