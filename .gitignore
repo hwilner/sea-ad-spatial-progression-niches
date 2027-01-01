@@ -5,3 +5,8 @@ __pycache__/
 .ruff_cache/
 build/
 dist/
+
+# Bulky per-cell figure artifact (issue #14): not committed; regenerated
+# by figures/make_niche_maps_figure.py and hash-pinned by the committed
+# docs/figures/niche_maps.provenance.json sidecar.
+docs/figures/niche_maps.svg

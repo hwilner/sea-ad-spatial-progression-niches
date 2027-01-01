@@ -1,0 +1,55 @@
+{
+  "figure": "docs/figures/niche_maps.svg",
+  "generator": "figures/make_niche_maps_figure.py",
+  "issue": 14,
+  "committed": false,
+  "note": "Bulky per-cell artifact; not committed (same convention as reports/paper1_analysis/niche_alignment_map.csv). Regenerate with `python figures/make_niche_maps_figure.py` after staging the h5ad; `--check` verifies the regeneration against this record.",
+  "figure_sha256": "d5b932f25a7a055a396b10e273df6ea0530f5e9132d96aae23773fe48448c8a2",
+  "figure_bytes": 1644941,
+  "source_h5ad_sha256": "3e3dac22446a8ce66afd07c209cd74df260b2f3d7c4085ffe4732390d2054a24",
+  "freeze_manifest_sha256": "dc3bf36c85306bd533f16af0cbf470cb1982f23bce7f0ffff5b01be0b8e8a81f",
+  "donor_covariates_sha256": "fb2d573aacb77592e28c9ad15e2af1fd63f29052d6985fa14bb3371354d7e6f2",
+  "section_qc_sha256": "e3bf7b52487bf249aeabdb652a3e2e7e06c1ba8b2d135d5e94a41524156836e3",
+  "niche_abundance_sha256": "5269b41bd3dab90c98c7f1173956bc7bbf72fbb362d71afc3fa91906ec378eb8",
+  "abundance_guard_max_abs_diff": 4.974493039711092e-11,
+  "abundance_guard_tolerance": 1e-09,
+  "alignment_reference_section": "H21.33.031.CX24.MTG.02.007.1.01.01",
+  "selection": [
+    {
+      "quantile": "minimum",
+      "donor": "H21.33.001",
+      "pseudo_progression_score": 0.1496163307,
+      "section": "H21.33.001.Cx22.MTG.02.007.1.01.04",
+      "n_cells": 35863
+    },
+    {
+      "quantile": "Q25",
+      "donor": "H21.33.023",
+      "pseudo_progression_score": 0.2965550347,
+      "section": "H21.33.023.Cx26.MTG.02.007.1.03.04",
+      "n_cells": 21419
+    },
+    {
+      "quantile": "median",
+      "donor": "H21.33.019",
+      "pseudo_progression_score": 0.5174762862,
+      "section": "H21.33.019.Cx30.MTG.02.007.5.1",
+      "n_cells": 19158
+    },
+    {
+      "quantile": "Q75",
+      "donor": "H20.33.004",
+      "pseudo_progression_score": 0.7250056993,
+      "section": "H20.33.004.Cx26.MTG.02.007.1.02.03",
+      "n_cells": 39406
+    },
+    {
+      "quantile": "maximum",
+      "donor": "H21.33.013",
+      "pseudo_progression_score": 0.8895627532,
+      "section": "H21.33.013.Cx24.MTG.02.007.1.06",
+      "n_cells": 12496
+    }
+  ],
+  "claims": "descriptive maps; no statistical claim"
+}
